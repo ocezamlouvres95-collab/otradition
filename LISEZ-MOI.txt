@@ -1,0 +1,31 @@
+O'TRADITION — SITE DE COMMANDE (Cloudflare Pages + base D1, gratuit)
+Même système que Ô Cezam 95 : commande client, suivi, écran cuisine, admin (commandes, carte, promos, stats, impression Zebra, Stripe).
+Différence : le MENU, les COMMUNES/PALIERS DE LIVRAISON et les CRÉNEAUX viennent de votre Google Sheet "DB OTradition".
+
+1. GOOGLE SHEET (lecture du menu)
+ - Partager le Sheet : Partager > Accès général > "Toute personne disposant du lien" > Lecteur
+ - Onglets lus : PRODUITS (1er tableau : id, nom, categorie, description, prix, disponible), LIVRAISON_PALIERS (communes séparées par ;), CRENEAUX (creneau, max_commandes)
+ - Modifier un prix / une ligne dans le Sheet : visible sur le site en moins d'une minute
+ - "2 viandes au choix" / "3 viandes au choix" dans la description => le client choisit ses viandes ; "miel ou Nutella" => choix de garniture
+ - disponible = NON masque le produit. Le SHEET_ID est dans wrangler.toml
+
+2. MISE EN LIGNE (une seule fois) — Node.js LTS + compte Cloudflare
+ npx wrangler login
+ npx wrangler d1 create otradition        -> copier database_id dans wrangler.toml
+ npx wrangler pages project create otradition --production-branch main
+ npx wrangler pages secret put ADMIN_TOKEN --project-name otradition     (mot de passe admin)
+ npx wrangler pages deploy public --project-name otradition
+ Site : https://otradition.pages.dev    Admin : /admin.html    Écran cuisine : /ecran.html
+ Mise à jour du site : relancer la dernière commande.
+
+3. COMMANDES DANS LE SHEET (facultatif)
+ - Sheet > Extensions > Apps Script > coller google-sheet/apps-script.gs, changer SECRET
+ - Déployer > Application Web (exécuter : moi, accès : tout le monde) > copier l'URL /exec
+ - wrangler.toml : décommenter SHEET_WEBHOOK avec cette URL ; puis
+   npx wrangler pages secret put SHEET_SECRET --project-name otradition   (même SECRET)
+ - Chaque commande s'ajoute aux onglets COMMANDES et DETAILS_COMMANDES
+
+4. À COMPLÉTER
+ - Admin > Réglages : téléphone, adresse, WhatsApp, paiements, imprimante
+ - public/cgv.html et public/privacy-policy.html : passages surlignés en jaune
+ - Paiement carte Stripe et imprimante Zebra : mêmes étapes que le site Ô Cezam 95 (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, Zebra Browser Print)
