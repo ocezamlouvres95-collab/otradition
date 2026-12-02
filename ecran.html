@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Commandes — O'Tradition</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#3b2314;color:#fff;font-family:'Amiri',sans-serif;display:flex;flex-direction:column}
+header{padding:10px 28px;background:#2a1a10;display:flex;justify-content:space-between;align-items:center}header span{font:400 46px 'Cinzel',cursive}header button{background:#ffffff22;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:700 16px 'Amiri'}
+main{flex:1;display:grid;grid-template-columns:1fr 1.2fr}section{padding:22px 28px}section+section{background:#6b4423}
+h2{margin:0 0 16px;font-size:38px;text-transform:uppercase;color:#f5b041}section+section h2{color:#fff}
+.nums{display:flex;flex-wrap:wrap;gap:14px}.nums span{font-size:100px;font-weight:700;line-height:1;background:#ffffff14;padding:6px 26px;min-width:150px;text-align:center}section+section .nums span{background:#ffffff26;font-size:130px}
+.new{animation:b 1s 4}@keyframes b{50%{background:#f5b041;color:#3b2314}}.empty{font-size:28px;opacity:.5}
+@media(max-width:800px){main{grid-template-columns:1fr}.nums span{font-size:64px!important}}
+</style></head><body><header><span>O'Tradition</span><button id="fs" type="button">Plein écran</button></header>
+<main><section><h2>En préparation</h2><div class="nums" id="prep"></div></section><section><h2>Prêtes — à récupérer</h2><div class="nums" id="ready"></div></section></main>
+<script>
+let old=new Set();
+function draw(id,a,txt,mark){const d=document.getElementById(id);d.textContent='';if(!a.length){const e=document.createElement('div');e.className='empty';e.textContent=txt;d.appendChild(e)}a.forEach(n=>{const s=document.createElement('span');s.textContent=n;if(mark&&!old.has(n))s.className='new';d.appendChild(s)})}
+async function load(){try{const j=await (await fetch('/api/board',{cache:'no-store'})).json();if(!j.ok)return;draw('prep',j.prep,'Aucune commande en cours');draw('ready',j.ready,'—',true);old=new Set(j.ready)}catch{}}
+document.getElementById('fs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+load();setInterval(load,5000);
+</script></body></html>
